@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transfer Movement Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f4f0;--sf:#fff;--sf2:#f8f7f4;
+  --bd:rgba(0,0,0,.09);--bd2:rgba(0,0,0,.18);
+  --tx:#1a1a18;--tx2:#5f5e5a;--tx3:#888780;
+  --teal:#1D9E75;--tl:#E1F5EE;--tm:#9FE1CB;--td:#085041;
+  --amb:#BA7517;--al:#FAEEDA;--ad:#633806;
+  --red:#A32D2D;--red2:#E24B4A;
+  --blu:#185FA5;--bl:#E6F1FB;
+  --pur:#534AB7;--pl:#EEEDFE;
+  --grn:#3B6D11;--gl:#EAF3DE;
+  --r:8px;--rl2:12px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.5;min-width:960px}
+.hdr{background:var(--td);border-bottom:none;padding:0 28px;display:flex;align-items:center;gap:16px;height:60px;position:sticky;top:0;z-index:100}
+.hdr-ic{width:32px;height:32px;background:rgba(255,255,255,.15);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hdr-ic i{color:#fff;font-size:17px}
+.hdr-title{font-size:16px;font-weight:700;color:#fff;letter-spacing:.01em}
+.hdr-sub{font-size:12px;color:rgba(255,255,255,.65);margin-top:1px}
+.hdr-kpis{margin-left:auto;display:flex;gap:0}
+.hdr-kpi{border-left:1px solid rgba(255,255,255,.15);padding:6px 22px;text-align:center;min-width:110px}
+.hdr-kpi-val{font-size:26px;font-weight:700;color:#fff;line-height:1}
+.hdr-kpi-val.amber{color:var(--amb)}
+.hdr-kpi-lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.55);margin-top:3px}
+.fbar{background:var(--sf);border-bottom:.5px solid var(--bd);padding:10px 22px;display:flex;align-items:flex-start;gap:10px;position:sticky;top:60px;z-index:90;flex-wrap:wrap}
+.fgrp{display:flex;flex-direction:column;gap:3px;min-width:130px;flex:1;max-width:165px}
+.fgrp-date{display:flex;flex-direction:column;gap:3px;min-width:190px;max-width:220px}
+.flbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--td);margin-bottom:1px}
+.date-row{display:flex;gap:4px;align-items:center}
+.date-row input[type=date]{flex:1;padding:5px 6px;border:.5px solid var(--bd);border-radius:var(--r);font-size:11px;background:var(--sf2);color:var(--tx);min-width:0}
+.date-row input[type=date]:focus{outline:none;border-color:var(--teal)}
+.date-row span{font-size:10px;color:var(--tx3);flex-shrink:0}
+.date-clr{background:none;border:none;cursor:pointer;color:var(--tx3);font-size:15px;padding:0;line-height:1;flex-shrink:0;opacity:.45;transition:opacity .12s}
+.date-clr:hover{opacity:.9}
+.date-presets{display:flex;gap:3px;margin-top:3px}
+.date-presets button{flex:1;font-size:10px;padding:3px 2px;border:.5px solid var(--bd);background:var(--sf2);border-radius:4px;cursor:pointer;color:var(--tx2);white-space:nowrap;transition:all .12s}
+.date-presets button.active{background:var(--tl);border-color:var(--teal);color:var(--td);font-weight:600}
+.sdf{position:relative}
+.sdf-wrap{position:relative;display:flex;align-items:center}
+.sdf-icon{position:absolute;left:8px;font-size:12px;color:var(--tx3);pointer-events:none;z-index:1}
+.sdf-inp{width:100%;padding:5px 28px 5px 26px;border:.5px solid var(--bd);border-radius:var(--r);background:var(--sf2);font-size:12px;color:var(--tx);transition:border-color .12s}
+.sdf-inp:focus{outline:none;border-color:var(--teal);background:#fff}
+.sdf-inp.has-val{border-color:var(--teal);background:var(--tl);color:var(--td);font-weight:500}
+.sdf-x{position:absolute;right:7px;background:none;border:none;cursor:pointer;font-size:15px;line-height:1;padding:0;color:var(--tx3);opacity:.4;transition:opacity .12s;z-index:1}
+.sdf-x:hover{opacity:1}
+.sdf-x.active{color:var(--teal);opacity:1}
+.sdf-drop{position:absolute;top:calc(100% + 3px);left:0;right:0;min-width:100%;background:var(--sf);border:.5px solid var(--bd2);border-radius:var(--r);z-index:200;max-height:200px;overflow-y:auto;display:none;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.sdf-drop.open{display:block}
+.sdf-opt{padding:7px 11px;font-size:12px;cursor:pointer;color:var(--tx);white-space:nowrap}
+.sdf-opt:hover{background:var(--sf2)}
+.sdf-opt.sel{color:var(--teal);font-weight:500;background:var(--tl)}
+.sdf-none{padding:8px 11px;font-size:12px;color:var(--tx3);font-style:italic}
+.fbar-reset{align-self:flex-start;margin-top:17px;padding:5px 12px;font-size:11px;border:.5px solid var(--bd2);background:var(--sf);border-radius:var(--r);cursor:pointer;color:var(--tx2);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.fbar-reset:hover{background:var(--sf2)}
+.main{padding:16px 22px}
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:var(--sf);border:.5px solid var(--bd);border-radius:var(--rl2);padding:12px 14px;border-left:3px solid transparent;transition:box-shadow .15s,transform .1s,border .15s}
+.kpi.click{cursor:pointer}
+.kpi.click:hover{box-shadow:0 3px 10px rgba(0,0,0,.10);transform:translateY(-1px)}
+.kpi.c-teal{border-left-color:var(--teal)}.kpi.c-amb{border-left-color:var(--amb)}
+.kpi.c-red{border-left-color:var(--red)}.kpi.c-grn{border-left-color:var(--grn)}
+.kpi.c-blu{border-left-color:var(--blu)}.kpi.c-pur{border-left-color:var(--pur)}
+.kpi.c-teal.on{border:2px solid var(--teal);box-shadow:0 0 0 3px rgba(29,158,117,.14)}
+.kpi.c-amb.on{border:2px solid var(--amb);box-shadow:0 0 0 3px rgba(186,117,23,.14)}
+.kpi.c-red.on{border:2px solid var(--red);box-shadow:0 0 0 3px rgba(163,45,45,.14)}
+.kpi.c-grn.on{border:2px solid var(--grn);box-shadow:0 0 0 3px rgba(59,109,17,.14)}
+.kpi.c-pur.on{border:2px solid var(--pur);box-shadow:0 0 0 3px rgba(83,74,183,.14)}
+.kpi-lbl{font-size:11px;color:var(--tx2);margin-bottom:4px;display:flex;align-items:center;gap:4px}
+.kpi-lbl i{font-size:13px}
+.kpi-val{font-size:22px;font-weight:500;line-height:1.1}
+.kpi-sub{font-size:10px;color:var(--tx3);margin-top:2px}
+/* MC panel */
+.mc-panel{background:var(--sf);border:.5px solid var(--bd);border-radius:var(--rl2);padding:14px 16px;margin-bottom:16px;display:none}
+.mc-panel.vis{display:block}
+.mc-panel-title{font-size:13px;font-weight:500;margin-bottom:12px;display:flex;align-items:center;gap:8px;color:var(--tx)}
+.mc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.mc-card{background:var(--sf2);border:.5px solid var(--bd);border-radius:var(--r);padding:12px 14px}
+.mc-lot{font-size:11px;font-weight:600;color:var(--teal);margin-bottom:8px}
+.mc-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:3px 0;border-bottom:.5px solid var(--bd)}
+.mc-row:last-child{border-bottom:none}
+.mc-label{color:var(--tx2)}
+.mc-val{font-weight:500}
+.mc-variance{font-size:11px;padding:3px 8px;border-radius:4px;font-weight:600}
+.mc-pos{background:#FEF3C7;color:#92400E}
+.mc-neg{background:var(--tl);color:var(--td)}
+.mc-zero{background:var(--sf2);color:var(--tx3)}
+/* Charts */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px;margin-bottom:16px}
+.cc{background:var(--sf);border:.5px solid var(--bd);border-radius:var(--rl2);padding:14px 16px}
+.ct{font-size:13px;font-weight:500;margin-bottom:2px}
+.cs{font-size:11px;color:var(--tx3);margin-bottom:10px}
+.cleg{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px;font-size:11px;color:var(--tx2)}
+.cleg span{display:flex;align-items:center;gap:4px}
+.cleg .d{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+/* Table */
+.tc{background:var(--sf);border:.5px solid var(--bd);border-radius:var(--rl2);overflow:hidden}
+.th{padding:11px 16px;border-bottom:.5px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tt{font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px}
+.tbl-badge{font-size:11px;padding:2px 10px;border-radius:4px;background:var(--tl);color:var(--td);font-weight:500;display:none;align-items:center;gap:6px}
+.tbl-badge.vis{display:flex}
+.tbl-badge button{background:none;border:none;cursor:pointer;color:var(--td);font-size:13px;padding:0;line-height:1}
+.b-sm{font-size:11px;color:var(--tx2);background:var(--sf2);border:.5px solid var(--bd);border-radius:5px;padding:3px 9px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{padding:8px 12px;text-align:left;font-size:11px;font-weight:500;color:var(--tx2);background:var(--sf2);border-bottom:.5px solid var(--bd);white-space:nowrap;cursor:pointer;user-select:none}
+thead th:hover{color:var(--tx)}
+tbody tr{border-bottom:.5px solid var(--bd);cursor:pointer}
+tbody tr:hover{background:var(--sf2)}
+tbody tr.exp-row{background:#f0fdf8}
+tbody tr:last-child:not(.drill-row){border-bottom:none}
+td{padding:8px 12px;white-space:nowrap}
+td.mu{color:var(--tx2)}
+.b{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500}
+.b-cl{background:var(--tl);color:var(--td)}.b-tr{background:var(--al);color:var(--ad)}
+.b-rt{background:var(--bl);color:var(--blu);font-size:10px}
+.flag{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--red);font-weight:500}
+/* Drill-down */
+.drill-row td{padding:0}
+.drill-content{border-top:1px solid var(--tm);background:#f0fdf8}
+/* Multi-item: header per item */
+.item-block{border-bottom:.5px solid var(--tm);padding:12px 16px}
+.item-block:last-child{border-bottom:none}
+.item-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.item-tag{font-size:11px;font-weight:600;color:var(--teal);background:var(--tl);padding:2px 8px;border-radius:4px}
+.item-lot{font-size:11px;color:var(--tx2)}
+.item-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:8px}
+.recv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:8px 0;border-top:.5px dashed var(--tm);margin-top:8px}
+.recv-lbl{font-size:10px;color:var(--teal);font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:4px}
+.df .dfl{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--tx3);margin-bottom:2px}
+.df .dfv{font-size:13px;font-weight:500;color:var(--tx)}
+.drill-meta{padding:10px 16px;background:#f0fdf8;border-top:.5px solid var(--tm);display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.drill-foot{padding:6px 16px 12px;background:#f0fdf8}
+/* Modal */
+.mo{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.42);z-index:300;align-items:center;justify-content:center}
+.mo.open{display:flex}
+.md{background:var(--sf);border-radius:var(--rl2);padding:22px;max-width:720px;width:92vw;max-height:86vh;overflow-y:auto}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.mttl{font-size:15px;font-weight:500}
+.mcls{background:none;border:none;cursor:pointer;font-size:20px;color:var(--tx2);padding:4px;line-height:1}
+.tl-wrap{display:flex;align-items:center;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.tl-stop{display:flex;flex-direction:column;align-items:center;min-width:88px}
+.tl-stop .tsl{font-size:10px;color:var(--tx3);text-align:center;margin-bottom:5px;white-space:nowrap}
+.tl-stop .tsn{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.tl-stop .tsn i{font-size:14px;color:#fff}
+.tl-stop .tsna{font-size:11px;font-weight:500;color:var(--tx);margin-top:5px;text-align:center}
+.tl-stop .tsnd{font-size:10px;color:var(--tx3);margin-top:1px}
+.tl-arr{width:34px;height:2px;background:var(--tm);flex-shrink:0;position:relative;margin-bottom:16px}
+.tl-arr::after{content:'';position:absolute;right:-5px;top:-4px;border:5px solid transparent;border-left-color:var(--tm)}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-ic"><i class="ti ti-arrows-transfer-up"></i></div>
+  <div>
+    <div class="hdr-title">Transfer Movement Dashboard</div>
+  </div>
+  <div class="hdr-kpis">
+    <div class="hdr-kpi">
+      <div class="hdr-kpi-val" id="hk-total">—</div>
+      <div class="hdr-kpi-lbl">Total Transfers</div>
+    </div>
+    <div class="hdr-kpi">
+      <div class="hdr-kpi-val amber" id="hk-transit">—</div>
+      <div class="hdr-kpi-lbl">In Transit</div>
+    </div>
+  </div>
+</header>
+
+<div class="fbar">
+  <div class="fgrp-date">
+    <div class="flbl">Date range</div>
+    <div class="date-row">
+      <input type="date" id="inp-df" onchange="clearPresets();applyFilters()">
+      <span>→</span>
+      <input type="date" id="inp-dt" onchange="clearPresets();applyFilters()">
+      <button class="date-clr" onclick="clearDate()" title="Clear">×</button>
+    </div>
+    <div class="date-presets">
+      <button id="p-today" onclick="setPreset('today')">Today</button>
+      <button id="p-month" onclick="setPreset('month')">This month</button>
+      <button id="p-year" onclick="setPreset('year')">This year</button>
+    </div>
+  </div>
+  <div class="fgrp"><div class="flbl">Transfer No.</div><div class="sdf"><div class="sdf-wrap"><i class="sdf-icon ti ti-search"></i><input class="sdf-inp" id="inp-tno" type="text" placeholder="Search…" autocomplete="off" oninput="onInput('tno')" onfocus="onFocus('tno')" onblur="onBlur('tno')" onkeydown="onKey(event,'tno')"><button class="sdf-x" id="x-tno" onclick="clearF('tno')" tabindex="-1">×</button></div><div class="sdf-drop" id="drop-tno"></div></div></div>
+  <div class="fgrp"><div class="flbl">From location</div><div class="sdf"><div class="sdf-wrap"><i class="sdf-icon ti ti-map-pin"></i><input class="sdf-inp" id="inp-from" type="text" placeholder="Search…" autocomplete="off" oninput="onInput('from')" onfocus="onFocus('from')" onblur="onBlur('from')" onkeydown="onKey(event,'from')"><button class="sdf-x" id="x-from" onclick="clearF('from')" tabindex="-1">×</button></div><div class="sdf-drop" id="drop-from"></div></div></div>
+  <div class="fgrp"><div class="flbl">To location</div><div class="sdf"><div class="sdf-wrap"><i class="sdf-icon ti ti-map-pin-filled"></i><input class="sdf-inp" id="inp-to" type="text" placeholder="Search…" autocomplete="off" oninput="onInput('to')" onfocus="onFocus('to')" onblur="onBlur('to')" onkeydown="onKey(event,'to')"><button class="sdf-x" id="x-to" onclick="clearF('to')" tabindex="-1">×</button></div><div class="sdf-drop" id="drop-to"></div></div></div>
+  <div class="fgrp"><div class="flbl">Item</div><div class="sdf"><div class="sdf-wrap"><i class="sdf-icon ti ti-package"></i><input class="sdf-inp" id="inp-item" type="text" placeholder="Search…" autocomplete="off" oninput="onInput('item')" onfocus="onFocus('item')" onblur="onBlur('item')" onkeydown="onKey(event,'item')"><button class="sdf-x" id="x-item" onclick="clearF('item')" tabindex="-1">×</button></div><div class="sdf-drop" id="drop-item"></div></div></div>
+  <div class="fgrp"><div class="flbl">Lot No.</div><div class="sdf"><div class="sdf-wrap"><i class="sdf-icon ti ti-tag"></i><input class="sdf-inp" id="inp-lot" type="text" placeholder="Search…" autocomplete="off" oninput="onInput('lot')" onfocus="onFocus('lot')" onblur="onBlur('lot')" onkeydown="onKey(event,'lot')"><button class="sdf-x" id="x-lot" onclick="clearF('lot')" tabindex="-1">×</button></div><div class="sdf-drop" id="drop-lot"></div></div></div>
+  <div class="fgrp"><div class="flbl">Status</div><div class="sdf"><div class="sdf-wrap"><i class="sdf-icon ti ti-circle-dot"></i><input class="sdf-inp" id="inp-status" type="text" placeholder="Search…" autocomplete="off" oninput="onInput('status')" onfocus="onFocus('status')" onblur="onBlur('status')" onkeydown="onKey(event,'status')"><button class="sdf-x" id="x-status" onclick="clearF('status')" tabindex="-1">×</button></div><div class="sdf-drop" id="drop-status"></div></div></div>
+  <button class="fbar-reset" onclick="resetAll()"><i class="ti ti-refresh"></i> Reset</button>
+</div>
+
+<div class="main">
+  <div class="kpi-row">
+    <div class="kpi c-teal click" id="kpi-all" onclick="kpiClick('all')"><div class="kpi-lbl"><i class="ti ti-truck-delivery"></i>Total transfers</div><div class="kpi-val" id="k-total">—</div></div>
+    <div class="kpi c-amb click" id="kpi-transit" onclick="kpiClick('transit')"><div class="kpi-lbl"><i class="ti ti-clock"></i>In-transit</div><div class="kpi-val" id="k-tr">—</div><div class="kpi-sub">open transfers</div></div>
+    <div class="kpi c-red click" id="kpi-delayed" onclick="kpiClick('delayed')"><div class="kpi-lbl"><i class="ti ti-alert-triangle"></i>Delayed (&gt;5d)</div><div class="kpi-val" id="k-dl">—</div><div class="kpi-sub">flagged transfers</div></div>
+    <div class="kpi c-grn click" id="kpi-closed" onclick="kpiClick('closed')"><div class="kpi-lbl"><i class="ti ti-circle-check"></i>Closed orders</div><div class="kpi-val" id="k-closed">—</div><div class="kpi-sub">completed</div></div>
+    <div class="kpi c-blu"><div class="kpi-lbl"><i class="ti ti-weight"></i>Total volume</div><div class="kpi-val" id="k-vol">—</div><div class="kpi-sub">dispatched (MT)</div></div>
+    <div class="kpi c-pur click" id="kpi-loss" onclick="kpiClick('loss')"><div class="kpi-lbl"><i class="ti ti-scale"></i>Transit loss</div><div class="kpi-val" id="k-loss">—</div><div class="kpi-sub">actual variance (KG)</div></div>
+  </div>
+
+  <!-- MC panel: shown only when transfer or lot is filtered -->
+  <div class="mc-panel" id="mc-panel">
+    <div class="mc-panel-title"><i class="ti ti-droplet" style="color:var(--blu)"></i>MC % Analysis — Dispatch vs Receipt</div>
+    <div class="mc-grid" id="mc-grid"></div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="cc"><div class="ct">Transfer volume by route (MT)</div><div class="cs">Total net weight per route</div><div class="cleg"><span><span class="d" style="background:#185FA5"></span>Total volume (MT)</span></div><div style="position:relative;height:210px"><canvas id="ch-loc"></canvas></div></div>
+    <div class="cc"><div class="ct">Transit loss by route</div><div class="cs">KG loss per route · % badge shows wtd avg loss (closed only)</div><div class="cleg"><span><span class="d" style="background:rgba(226,75,74,0.75)"></span>Transit loss (KG) · % badge = wtd avg of closed transfers</span></div><div style="position:relative;" id="loss-wrap"><canvas id="ch-loss"></canvas></div></div>
+
+    <div class="cc"><div class="ct">In-transit volume by route (MT)</div><div class="cs">Net weight currently in transit per route</div><div class="cleg"><span><span class="d" style="background:#F5B800"></span>In-transit (MT)</span></div><div style="position:relative;height:210px"><canvas id="ch-route"></canvas></div></div>
+  </div>
+
+  <div class="tc">
+    <div class="th">
+      <span class="tt"><i class="ti ti-table" style="font-size:14px"></i>Transfer records</span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="tbl-badge" id="tbl-badge"><span id="tbl-badge-lbl"></span><button onclick="kpiClick('all')">×</button></div>
+        <span class="b-sm" id="tbl-cnt">0 records</span>
+      </div>
+    </div>
+    <div class="tw">
+      <table>
+        <thead><tr>
+          <th onclick="sortBy('transfer_no')">Transfer No ↕</th>
+          <th onclick="sortBy('transfer_date')">Date ↕</th>
+          <th onclick="sortBy('from_location')">Route ↕</th>
+          <th onclick="sortBy('item')">Items</th>
+          <th onclick="sortBy('lot_no')">Lot No ↕</th><th onclick="sortBy('status')">Status ↕</th>
+          <th onclick="sortBy('net')" style="text-align:right">Disp. KG ↕</th>
+          <th onclick="sortBy('quantity')" style="text-align:right">Disp. Bags ↕</th>
+          <th style="text-align:right">Recv. KG</th>
+          <th style="text-align:right">Recv. Bags</th>
+          <th onclick="sortBy('transit_loss')" style="text-align:right">Transit Gain/Loss KG ↕</th>
+          <th onclick="sortBy('transit_loss_pct')" style="text-align:right">Transit Gain/Loss % ↕</th>
+          <th>MC% Dispatch</th><th>MC% Receipt</th><th>MC Gain/Loss %</th><th onclick="sortBy('days_in_transit')">Days ↕</th>
+          <th></th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="mo" id="lot-modal" onclick="if(event.target===this)closeLotModal()">
+  <div class="md">
+    <div class="mh"><div class="mttl" id="modal-title">Lot journey</div><button class="mcls" onclick="closeLotModal()"><i class="ti ti-x"></i></button></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+var RAW = [{"transfer_id": 1, "transfer_no": "STR-00766", "transfer_date": "2026-06-12", "from_location": "COO", "to_location": "MANG", "from_storage": "WH 1", "to_storage": "WH 3", "item": "RC-AB", "item_desc": "XYZ", "lot_no": "0001-LOT-001", "status": "In Transit", "quantity": 12, "gross": 12374.0, "tare": 0.0, "net": 12374.0, "uom": "Bags of 60 KG", "lot_uom": "", "description": "", "product_type": "Robusta", "transferred_by": "ABC", "trailer_id": "KA19AA0236", "transfer_price": 4510.0, "currency": "INR", "gain_loss_kg": 0, "gain_loss_pct": 0, "sl_loss_kg": 0, "recv_kg": null, "recv_bags": null, "receipt_date": "", "mc_dispatch": 10.0, "mc_receipt": null, "mc_gain_loss": null, "mc_dispatch_loc": "COO", "mc_receipt_loc": "MANG", "mc_dispatch_sno": "0001-QS-00598", "mc_receipt_sno": "", "mc_samples": []}, {"transfer_id": 1, "transfer_no": "STR-00766", "transfer_date": "2026-06-12", "from_location": "COO", "to_location": "MANG", "from_storage": "WH 3", "to_storage": "WH 4", "item": "RC-A", "item_desc": "ABC", "lot_no": "0001-LOT-017", "status": "In Transit", "quantity": 12, "gross": 12374.0, "tare": 0.0, "net": 10000.0, "uom": "Bags of 60 KG", "lot_uom": "", "description": "", "product_type": "Robusta", "transferred_by": "ABC", "trailer_id": "KA19AA0236", "transfer_price": 340.0, "currency": "INR", "gain_loss_kg": 0, "gain_loss_pct": 0, "sl_loss_kg": 0, "recv_kg": null, "recv_bags": null, "receipt_date": "", "mc_dispatch": 11.0, "mc_receipt": null, "mc_gain_loss": null, "mc_dispatch_loc": "COO", "mc_receipt_loc": "MANG", "mc_dispatch_sno": "0001-QS-00595", "mc_receipt_sno": "", "mc_samples": []}, {"transfer_id": 1, "transfer_no": "STR-00766", "transfer_date": "2026-06-12", "from_location": "COO", "to_location": "MANG", "from_storage": "WH 4", "to_storage": "WH 6", "item": "PL-AA", "item_desc": "GHY", "lot_no": "0001-LOT-018", "status": "In Transit", "quantity": 12, "gross": 12374.0, "tare": 0.0, "net": 3000.0, "uom": "Bags of 60 KG", "lot_uom": "", "description": "", "product_type": "Arabica", "transferred_by": "ABC", "trailer_id": "KA19AA0236", "transfer_price": 500.0, "currency": "INR", "gain_loss_kg": 0, "gain_loss_pct": 0, "sl_loss_kg": 0, "recv_kg": null, "recv_bags": null, "receipt_date": "", "mc_dispatch": 10.0, "mc_receipt": null, "mc_gain_loss": null, "mc_dispatch_loc": "COO", "mc_receipt_loc": "MANG", "mc_dispatch_sno": "0001-QS-00596", "mc_receipt_sno": "", "mc_samples": []}, {"transfer_id": 2, "transfer_no": "STR-00761", "transfer_date": "2026-06-08", "from_location": "MANG", "to_location": "BLR", "from_storage": "WH 2", "to_storage": "WH 4", "item": "RC-A", "item_desc": "ABC", "lot_no": "0001-LOT-002", "status": "In Transit", "quantity": 81, "gross": 4866.0, "tare": 0.0, "net": 4866.0, "uom": "Bags of 60 KG", "lot_uom": "", "description": "FDN 001 Truck No : 123456", "product_type": "Arabica", "transferred_by": "XYZ", "trailer_id": "KA19AA0232", "transfer_price": 475.21, "currency": "INR", "gain_loss_kg": 0, "gain_loss_pct": 0, "sl_loss_kg": 0, "recv_kg": null, "recv_bags": null, "receipt_date": "", "mc_dispatch": 10.0, "mc_receipt": null, "mc_gain_loss": null, "mc_dispatch_loc": "MANG", "mc_receipt_loc": "BLR", "mc_dispatch_sno": "0001-QS-00597", "mc_receipt_sno": "", "mc_samples": []}, {"transfer_id": 4, "transfer_no": "STR-00747", "transfer_date": "2026-05-29", "from_location": "COO", "to_location": "BLR", "from_storage": "WH 6", "to_storage": "WH 2", "item": "RC-AB", "item_desc": "ABC", "lot_no": "0001-LOT-001", "status": "In Transit", "quantity": 400, "gross": 19855.0, "tare": 0.0, "net": 19855.0, "uom": "Bags of 60 KG", "lot_uom": "", "description": "FDN 003 Truck No : 123458", "product_type": "Robusta", "transferred_by": "ABC", "trailer_id": "KA19AA0234", "transfer_price": 479.0, "currency": "INR", "gain_loss_kg": 0, "gain_loss_pct": 0, "sl_loss_kg": 0, "recv_kg": null, "recv_bags": null, "receipt_date": "", "mc_dispatch": 10.0, "mc_receipt": null, "mc_gain_loss": null, "mc_dispatch_loc": "COO", "mc_receipt_loc": "BLR", "mc_dispatch_sno": "0001-QS-00598", "mc_receipt_sno": "", "mc_samples": []}, {"transfer_id": 5, "transfer_no": "STR-00745", "transfer_date": "2026-05-29", "from_location": "COO", "to_location": "MANG", "from_storage": "WH 1", "to_storage": "WH 3", "item": "MM-AA", "item_desc": "DEF", "lot_no": "0001-LOT-005", "status": "In Transit", "quantity": 1, "gross": 16.0, "tare": 0.0, "net": 16.0, "uom": "Bags of 60 KG", "lot_uom": "", "description": "", "product_type": "Arabica", "transferred_by": "DFE", "trailer_id": "KA19AA0235", "transfer_price": 597.05, "currency": "INR", "gain_loss_kg": 0, "gain_loss_pct": 0, "sl_loss_kg": 0, "recv_kg": null, "recv_bags": null, "receipt_date": "", "mc_dispatch": 11.0, "mc_receipt": null, "mc_gain_loss": null, "mc_dispatch_loc": "COO", "mc_receipt_loc": "MANG", "mc_dispatch_sno": "0001-QS-00599", "mc_receipt_sno": "", "mc_samples": []}, {"transfer_id": 6, "transfer_no": "STR-00746", "transfer_date": "2026-05-29", "from_location": "MANG", "to_location": "COO", "from_storage": "WH 8", "to_storage": "WH 4", "item": "PL-AA", "item_desc": "GHY", "lot_no": "0001-LOT-003", "status": "In Transit", "quantity": 1, "gross": 16.0, "tare": 0.0, "net": 16.0, "uom": "Bags of 60 KG", "lot_uom": "", "description": "", "product_type": "Arabica", "transferred_by": "ABC", "trailer_id": "KA19AA0236", "transfer_price": 597.05, "currency": "INR", "gain_loss_kg": 0, "gain_loss_pct": 0, "sl_loss_kg": 0, "recv_kg": null, "recv_bags": null, "receipt_date": "", "mc_dispatch": 10.0, "mc_receipt": null, "mc_gain_loss": null, "mc_dispatch_loc": "MANG", "mc_receipt_loc": "COO", "mc_dispatch_sno": "0001-QS-00600", "mc_receipt_sno": "", "mc_samples": []}, {"transfer_id": 7, "transfer_no": "STR-00734", "transfer_date": "2026-05-28", "from_location": "MANG", "to_location": "BLR", "from_storage": "WH 9", "to_storage": "WH 5", "item": "RC-AAA", "item_desc": "UTE", "lot_no": "0001-LOT-007", "status": "Closed", "quantity": 48, "gross": 2867.0, "tare": 0.0, "net": 2867.0, "uom": "Bags of 60 KG", "lot_uom": "Bags of 60 Kg", "description": "", "product_type": "Robusta", "transferred_by": "ABC", "trailer_id": "KA19AA0237", "transfer_price": 464.38, "currency": "INR", "gain_loss_kg": 0.0, "gain_loss_pct": 0, "sl_loss_kg": 0, "recv_kg": 2867.0, "recv_bags": 48, "receipt_date": "2026-05-25", "mc_dispatch": 10.0, "mc_receipt": 9.0, "mc_gain_loss": -1.0, "mc_dispatch_loc": "MANG", "mc_receipt_loc": "BLR", "mc_dispatch_sno": "0001-QS-00591", "mc_receipt_sno": "0001-QS-00592", "mc_samples": []}, {"transfer_id": 8, "transfer_no": "STR-00732", "transfer_date": "2026-05-28", "from_location": "BLR", "to_location": "MANG", "from_storage": "WH 10", "to_storage": "WH 6", "item": "RC-AA", "item_desc": "ABC", "lot_no": "0001-LOT-008", "status": "Closed", "quantity": 89, "gross": 5346.0, "tare": 0.0, "net": 5346.0, "uom": "Bags of 60 KG", "lot_uom": "Bags of 60 Kg", "description": "", "product_type": "Arabica", "transferred_by": "XYZ", "trailer_id": "KA19AA0238", "transfer_price": 485.87, "currency": "INR", "gain_loss_kg": 44.0, "gain_loss_pct": 0.82, "sl_loss_kg": 0, "recv_kg": 5390.0, "recv_bags": 90, "receipt_date": "2026-05-25", "mc_dispatch": 12.0, "mc_receipt": null, "mc_gain_loss": null, "mc_dispatch_loc": "BLR", "mc_receipt_loc": "MANG", "mc_dispatch_sno": "0001-QS-00601", "mc_receipt_sno": "", "mc_samples": []}, {"transfer_id": 9, "transfer_no": "STR-00726", "transfer_date": "2026-05-28", "from_location": "COO", "to_location": "MANG", "from_storage": "WH 3", "to_storage": "WH 7", "item": "RC-AB", "item_desc": "ABC", "lot_no": "0001-LOT-126", "status": "In Transit", "quantity": 180, "gross": 9000.0, "tare": 0.0, "net": 9000.0, "uom": "Bags of 60 KG", "lot_uom": "", "description": "FDN 004", "product_type": "Arabica", "transferred_by": "XYZ", "trailer_id": "KA19AA0239", "transfer_price": 250.32, "currency": "INR", "gain_loss_kg": 0, "gain_loss_pct": 0, "sl_loss_kg": 0, "recv_kg": null, "recv_bags": null, "receipt_date": "", "mc_dispatch": 10.0, "mc_receipt": null, "mc_gain_loss": null, "mc_dispatch_loc": "COO", "mc_receipt_loc": "MANG", "mc_dispatch_sno": "0001-QS-00602", "mc_receipt_sno": "", "mc_samples": []}, {"transfer_id": 10, "transfer_no": "STR-00727", "transfer_date": "2026-05-28", "from_location": "MANG", "to_location": "COO", "from_storage": "WH 4", "to_storage": "WH 9", "item": "RC-RAW", "item_desc": "XYZ", "lot_no": "0001-LOT-010", "status": "In Transit", "quantity": 38, "gross": 1670.0, "tare": 0.0, "net": 1670.0, "uom": "Bags of 60 KG", "lot_uom": "", "description": "FDN 005", "product_type": "Robusta", "transferred_by": "DFE", "trailer_id": "KA19AA0240", "transfer_price": 250.32, "currency": "INR", "gain_loss_kg": 0, "gain_loss_pct": 0, "sl_loss_kg": 0, "recv_kg": null, "recv_bags": null, "receipt_date": "", "mc_dispatch": 10.0, "mc_receipt": null, "mc_gain_loss": null, "mc_dispatch_loc": "MANG", "mc_receipt_loc": "COO", "mc_dispatch_sno": "0001-QS-00603", "mc_receipt_sno": "", "mc_samples": []}, {"transfer_id": 11, "transfer_no": "STR-00707", "transfer_date": "2026-05-19", "from_location": "MANG", "to_location": "BLR", "from_storage": "WH 5", "to_storage": "WH 7", "item": "MM-AA", "item_desc": "DEF", "lot_no": "0001-LOT-011", "status": "Closed", "quantity": 220, "gross": 13194.0, "tare": 0.0, "net": 13194.0, "uom": "Bags of 60 KG", "lot_uom": "Bags of 60 Kg", "description": "FDN 006", "product_type": "Robusta", "transferred_by": "DFE", "trailer_id": "KA19AA0241", "transfer_price": 597.05, "currency": "INR", "gain_loss_kg": -10.0, "gain_loss_pct": -0.08, "sl_loss_kg": 10.0, "recv_kg": 13184.0, "recv_bags": 220, "receipt_date": "2026-05-14", "mc_dispatch": 12.0, "mc_receipt": 12.6, "mc_gain_loss": 0.6, "mc_dispatch_loc": "MANG", "mc_receipt_loc": "BLR", "mc_dispatch_sno": "0001-QS-00589", "mc_receipt_sno": "0001-QS-00590", "mc_samples": []}, {"transfer_id": 12, "transfer_no": "STR-00708", "transfer_date": "2026-05-19", "from_location": "COO", "to_location": "BLR", "from_storage": "WH 7", "to_storage": "WH 6", "item": "PL-AA", "item_desc": "GHY", "lot_no": "0001-LOT-134", "status": "In Transit", "quantity": 46, "gross": 2300.0, "tare": 0.0, "net": 2300.0, "uom": "Bags of 60 KG", "lot_uom": "", "description": "FDN 007", "product_type": "Arabica", "transferred_by": "ABC", "trailer_id": "KA19AA0242", "transfer_price": 597.05, "currency": "INR", "gain_loss_kg": 0, "gain_loss_pct": 0, "sl_loss_kg": 0, "recv_kg": null, "recv_bags": null, "receipt_date": "", "mc_dispatch": 11.0, "mc_receipt": null, "mc_gain_loss": null, "mc_dispatch_loc": "COO", "mc_receipt_loc": "BLR", "mc_dispatch_sno": "0001-QS-00604", "mc_receipt_sno": "", "mc_samples": []}, {"transfer_id": 13, "transfer_no": "STR-00697", "transfer_date": "2026-05-12", "from_location": "COO", "to_location": "BLR", "from_storage": "WH 2", "to_storage": "WH 9", "item": "PL-RAW", "item_desc": "GHY", "lot_no": "0001-LOT-013", "status": "Closed", "quantity": 14, "gross": 862.0, "tare": 0.0, "net": 862.0, "uom": "Bags of 60 KG", "lot_uom": "Bags of 60 Kg", "description": "FDN 008", "product_type": "Robusta", "transferred_by": "DFE", "trailer_id": "KA19AA0243", "transfer_price": 479.0, "currency": "INR", "gain_loss_kg": -40.0, "gain_loss_pct": -4.64, "sl_loss_kg": 40.0, "recv_kg": 822.0, "recv_bags": 14, "receipt_date": "2026-04-30", "mc_dispatch": 10.0, "mc_receipt": null, "mc_gain_loss": null, "mc_dispatch_loc": "COO", "mc_receipt_loc": "BLR", "mc_dispatch_sno": "0001-QS-00605", "mc_receipt_sno": "", "mc_samples": []}, {"transfer_id": 14, "transfer_no": "STR-00699", "transfer_date": "2026-05-12", "from_location": "BLR", "to_location": "MANG", "from_storage": "WH 4", "to_storage": "WH 3", "item": "PL-RAW", "item_desc": "ABC", "lot_no": "0001-LOT-014", "status": "Closed", "quantity": 25, "gross": 1250.0, "tare": 0.0, "net": 1250.0, "uom": "Bags of 60 KG", "lot_uom": "Bags of 60 Kg", "description": "FDN 009", "product_type": "Arabica", "transferred_by": "DFE", "trailer_id": "KA19AA0244", "transfer_price": 479.0, "currency": "INR", "gain_loss_kg": -60.0, "gain_loss_pct": -4.8, "sl_loss_kg": 60.0, "recv_kg": 1190.0, "recv_bags": 24, "receipt_date": "2026-06-16", "mc_dispatch": 10.0, "mc_receipt": null, "mc_gain_loss": null, "mc_dispatch_loc": "BLR", "mc_receipt_loc": "MANG", "mc_dispatch_sno": "0001-QS-00606", "mc_receipt_sno": "", "mc_samples": []}, {"transfer_id": 15, "transfer_no": "STR-00694", "transfer_date": "2026-05-12", "from_location": "COO", "to_location": "MANG", "from_storage": "WH 9", "to_storage": "WH 1", "item": "AC-AB", "item_desc": "DEF", "lot_no": "0001-LOT-015", "status": "Closed", "quantity": 167, "gross": 9978.1, "tare": 0.0, "net": 9978.1, "uom": "Bags of 60 KG", "lot_uom": "Bags of 60 Kg", "description": "FDN 010", "product_type": "Robusta", "transferred_by": "XYZ", "trailer_id": "KA19AA0245", "transfer_price": 541.0, "currency": "INR", "gain_loss_kg": -25.1, "gain_loss_pct": -0.25, "sl_loss_kg": 25.0, "recv_kg": 9953.0, "recv_bags": 166, "receipt_date": "2026-05-30", "mc_dispatch": 10.0, "mc_receipt": null, "mc_gain_loss": null, "mc_dispatch_loc": "COO", "mc_receipt_loc": "MANG", "mc_dispatch_sno": "0001-QS-00607", "mc_receipt_sno": "", "mc_samples": []}, {"transfer_id": 16, "transfer_no": "STR-00686", "transfer_date": "2026-04-29", "from_location": "MANG", "to_location": "COO", "from_storage": "WH 10", "to_storage": "WH 2", "item": "RP-RAW", "item_desc": "GHY", "lot_no": "0001-LOT-016", "status": "Closed", "quantity": 16, "gross": 983.0, "tare": 0.0, "net": 983.0, "uom": "Bags of 60 KG", "lot_uom": "Bags of 60 Kg", "description": "FDN 011", "product_type": "Arabica", "transferred_by": "XYZ", "trailer_id": "KA19AA0246", "transfer_price": 380.44, "currency": "INR", "gain_loss_kg": -80.0, "gain_loss_pct": -8.14, "sl_loss_kg": 80.0, "recv_kg": 903.0, "recv_bags": 16, "receipt_date": "2026-05-29", "mc_dispatch": 11.0, "mc_receipt": null, "mc_gain_loss": null, "mc_dispatch_loc": "MANG", "mc_receipt_loc": "COO", "mc_dispatch_sno": "0001-QS-00608", "mc_receipt_sno": "", "mc_samples": []}];
+
+var TODAY = new Date('2026-06-17');
+
+// Group rows by transfer_no to handle multi-item transfers
+// Each transfer = one display row, but items array inside
+function groupTransfers(rows) {
+  var map = {}, order = [];
+  rows.forEach(function(r) {
+    var k = r.transfer_no;
+    if (!map[k]) {
+      map[k] = {
+        transfer_no: r.transfer_no,
+        transfer_date: r.transfer_date,
+        from_location: r.from_location,
+        to_location: r.to_location,
+        from_storage: r.from_storage,
+        to_storage: r.to_storage,
+        status: r.status,
+        transferred_by: r.transferred_by,
+        trailer_id: r.trailer_id,
+        description: r.description,
+        route: r.from_location + ' \u2192 ' + r.to_location,
+        items: [],
+        net: 0, quantity: 0, recv_kg: 0, recv_bags: 0,
+        gain_loss_kg: 0, gain_loss_pct: 0, sl_loss_kg: 0,
+        transit_loss: 0, transit_loss_pct: 0,
+        mc_dispatch: null, mc_receipt: null, mc_gain_loss: null,
+        days_in_transit: r.status === 'In Transit' ? Math.round((TODAY - new Date(r.transfer_date)) / 86400000) : 0,
+        is_delayed: false
+      };
+      order.push(k);
+    }
+    var t = map[k];
+    t.items.push({
+      item: r.item, item_desc: r.item_desc, lot_no: r.lot_no,
+      quantity: r.quantity, net: r.net, uom: r.uom,
+      product_type: r.product_type, transfer_price: r.transfer_price, currency: r.currency,
+      recv_kg: r.recv_kg, recv_bags: r.recv_bags, receipt_date: r.receipt_date,
+      transit_loss: r.transit_loss || 0, transit_loss_pct: r.transit_loss_pct || 0,
+      mc_samples: r.mc_samples || [],
+      mc_dispatch: r.mc_dispatch, mc_receipt: r.mc_receipt, mc_gain_loss: r.mc_gain_loss,
+      mc_dispatch_loc: r.mc_dispatch_loc, mc_receipt_loc: r.mc_receipt_loc,
+      mc_dispatch_sno: r.mc_dispatch_sno, mc_receipt_sno: r.mc_receipt_sno,
+      lot_uom: r.lot_uom || ''
+    });
+    t.net += r.net;
+    t.quantity += r.quantity;
+    if (r.recv_kg) t.recv_kg += r.recv_kg;
+    if (r.recv_bags) t.recv_bags += r.recv_bags;
+    t.gain_loss_kg += (r.gain_loss_kg || 0);
+    t.sl_loss_kg   += (r.sl_loss_kg  || 0);
+    if (r.mc_dispatch != null && t.mc_dispatch == null) t.mc_dispatch = r.mc_dispatch;
+    if (r.mc_receipt  != null && t.mc_receipt  == null) t.mc_receipt  = r.mc_receipt;
+    if (r.mc_gain_loss != null && t.mc_gain_loss == null) t.mc_gain_loss = r.mc_gain_loss;
+  });
+  // Recalc transfer-level gain/loss %
+  order.forEach(function(k) {
+    var t = map[k];
+    t.gain_loss_pct = t.net > 0 && t.gain_loss_kg !== 0 ? +(t.gain_loss_kg / t.net * 100).toFixed(2) : 0;
+    // For KPI/chart: transit_loss = sl_loss_kg (the accounting loss from SL rows)
+    t.transit_loss = t.sl_loss_kg;
+    t.transit_loss_pct = t.net > 0 && t.sl_loss_kg > 0 ? +(t.sl_loss_kg / t.net * 100).toFixed(2) : 0;
+    t.is_delayed = t.days_in_transit > 5;
+  });
+  return order.map(function(k) { return map[k]; });
+}
+
+var ALL_TRANSFERS = groupTransfers(RAW);
+
+// Min/Max date from data
+var allDates = RAW.map(function(r){ return r.transfer_date; }).sort();
+var MIN_DATE = allDates[0], MAX_DATE = allDates[allDates.length-1];
+
+// Fields for cascading filter — operate on RAW rows
+var FMAP = {tno:'transfer_no',from:'from_location',to:'to_location',item:'item',lot:'lot_no',status:'status'};
+var FVAL = {tno:[],from:[],to:[],item:[],lot:[],status:[]};
+var filteredTransfers = ALL_TRANSFERS.slice();
+var tableData = ALL_TRANSFERS.slice();
+var kpiMode = 'all', sortKey = 'transfer_date', sortDir = -1, expandedRow = null;
+var charts = {}, dropFocIdx = {}, ignoreBlur = {};
+
+/* DATE */
+function initDate(){ document.getElementById('inp-df').value=MIN_DATE; document.getElementById('inp-dt').value=MAX_DATE; }
+function clearDate(){ initDate(); clearPresets(); applyFilters(); }
+function setPreset(p){
+  clearPresets(); document.getElementById('p-'+p).classList.add('active');
+  var y=TODAY.getFullYear(),m=String(TODAY.getMonth()+1).padStart(2,'0'),ts=TODAY.toISOString().slice(0,10);
+  document.getElementById('inp-dt').value=ts;
+  if(p==='today') document.getElementById('inp-df').value=ts;
+  else if(p==='month') document.getElementById('inp-df').value=y+'-'+m+'-01';
+  else if(p==='year') document.getElementById('inp-df').value=y+'-01-01';
+  applyFilters();
+}
+function clearPresets(){ ['today','month','year'].forEach(function(x){ document.getElementById('p-'+x).classList.remove('active'); }); }
+
+/* FILTER HELPERS */
+function getUniqRaw(field, subset){
+  var src = subset || RAW, seen = {};
+  return src.map(function(r){ return r[field]; }).filter(function(v){ return seen[v]?false:(seen[v]=true); }).sort();
+}
+function eligibleRaw(key){
+  var df=document.getElementById('inp-df').value, dt=document.getElementById('inp-dt').value;
+  return RAW.filter(function(r){
+    if(df&&r.transfer_date<df) return false;
+    if(dt&&r.transfer_date>dt) return false;
+    var keys=Object.keys(FMAP);
+    for(var i=0;i<keys.length;i++){
+      var k=keys[i]; if(k===key) continue;
+      if(FVAL[k].length&&FVAL[k].indexOf(r[FMAP[k]])===-1) return false;
+    }
+    return true;
+  });
+}
+
+function buildDrop(key, query){
+  var allVals    = getUniqRaw(FMAP[key]);
+  var eligVals   = getUniqRaw(FMAP[key], eligibleRaw(key));
+  var eligSet    = {}; eligVals.forEach(function(v){ eligSet[v]=true; });
+  var q          = (query||'').trim().toLowerCase();
+  var display    = allVals.filter(function(v){ return !q||v.toLowerCase().indexOf(q)!==-1; });
+  var avail      = display.filter(function(v){ return eligSet[v]; });
+  var unavail    = display.filter(function(v){ return !eligSet[v]; });
+  var drop       = document.getElementById('drop-'+key);
+  drop.innerHTML = '';
+  var hasOther   = Object.keys(FVAL).some(function(k){ return k!==key&&FVAL[k].length>0; });
+  var df=document.getElementById('inp-df').value, dt=document.getElementById('inp-dt').value;
+  var hasDate    = (df&&df!==MIN_DATE)||(dt&&dt!==MAX_DATE);
+  if(hasOther||hasDate){
+    var hdr=document.createElement('div');
+    hdr.style.cssText='padding:5px 11px 4px;font-size:10px;font-style:italic;color:var(--tx3);border-bottom:.5px solid var(--bd);background:var(--sf2)';
+    hdr.textContent=avail.length+'/'+display.length+' available';
+    drop.appendChild(hdr);
+  }
+  if(!display.length){ var n=document.createElement('div'); n.className='sdf-none'; n.textContent='No matches'; drop.appendChild(n); return; }
+  avail.forEach(function(v){ appendOpt(drop,key,v,true); });
+  unavail.forEach(function(v){ appendOpt(drop,key,v,false); });
+}
+function appendOpt(drop,key,v,eligible){
+  var isSel = FVAL[key].indexOf(v)!==-1;
+  var d = document.createElement('div');
+  d.className = 'sdf-opt'+(isSel?' sel':'');
+  if(!eligible){ d.style.cssText='color:var(--tx3);cursor:default;opacity:.4'; }
+  // Checkbox + label
+  d.innerHTML = '<span style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox"'+(isSel?' checked':'')
+    +' tabindex="-1" style="accent-color:var(--teal);width:12px;height:12px;flex-shrink:0"> '+v+'</span>';
+  if(eligible){
+    d.addEventListener('mousedown',function(e){
+      e.preventDefault();
+      pickVal(key,v);
+    });
+  }
+  drop.appendChild(d);
+}
+
+function onFocus(key){ buildDrop(key,document.getElementById('inp-'+key).value); document.getElementById('drop-'+key).classList.add('open'); }
+function onBlur(key){
+  if(ignoreBlur[key]) return;
+  setTimeout(function(){
+    document.getElementById('drop-'+key).classList.remove('open');
+    // Clear typed text; placeholder shows selection count via syncStyle
+    document.getElementById('inp-'+key).value='';
+  },150);
+}
+function onInput(key){ var q=document.getElementById('inp-'+key).value; buildDrop(key,q); document.getElementById('drop-'+key).classList.add('open'); }
+function pickVal(key,val){
+  ignoreBlur[key]=true;
+  var idx=FVAL[key].indexOf(val);
+  if(idx===-1) FVAL[key].push(val); else FVAL[key].splice(idx,1);
+  syncStyle(key);
+  buildDrop(key, '');
+  document.getElementById('drop-'+key).classList.add('open');
+  applyFilters();
+  setTimeout(function(){ignoreBlur[key]=false;},200);
+}
+function clearF(key){ FVAL[key]=[]; document.getElementById('inp-'+key).value=''; syncStyle(key); applyFilters(); }
+function syncStyle(key){
+  var inp=document.getElementById('inp-'+key), x=document.getElementById('x-'+key);
+  var cnt=FVAL[key].length;
+  if(cnt>0){
+    inp.classList.add('has-val');
+    x.classList.add('active');
+    inp.placeholder = cnt===1 ? FVAL[key][0] : cnt+' selected';
+  } else {
+    inp.classList.remove('has-val');
+    x.classList.remove('active');
+    inp.placeholder = 'Search…';
+  }
+}
+function onKey(e,key){
+  var drop=document.getElementById('drop-'+key),opts=drop.querySelectorAll('.sdf-opt');
+  if(!opts.length) return;
+  if(e.key==='ArrowDown'){dropFocIdx[key]=Math.min((dropFocIdx[key]||0)+1,opts.length-1);opts.forEach(function(o,i){o.style.background=i===dropFocIdx[key]?'var(--sf2)':'';});}
+  else if(e.key==='ArrowUp'){dropFocIdx[key]=Math.max((dropFocIdx[key]||0)-1,0);opts.forEach(function(o,i){o.style.background=i===dropFocIdx[key]?'var(--sf2)':'';});}
+  else if(e.key==='Enter'&&dropFocIdx[key]>=0){pickVal(key,opts[dropFocIdx[key]].textContent.trim());}
+  else if(e.key==='Escape'){drop.classList.remove('open');}
+}
+
+/* APPLY FILTERS */
+function applyFilters(){
+  var df=document.getElementById('inp-df').value, dt=document.getElementById('inp-dt').value;
+  var filteredRaw = RAW.filter(function(r){
+    if(df&&r.transfer_date<df) return false;
+    if(dt&&r.transfer_date>dt) return false;
+    if(FVAL.tno.length   &&FVAL.tno.indexOf(r.transfer_no)   ===-1) return false;
+    if(FVAL.from.length  &&FVAL.from.indexOf(r.from_location)===-1) return false;
+    if(FVAL.to.length    &&FVAL.to.indexOf(r.to_location)    ===-1) return false;
+    if(FVAL.item.length  &&FVAL.item.indexOf(r.item)         ===-1) return false;
+    if(FVAL.lot.length   &&FVAL.lot.indexOf(r.lot_no)        ===-1) return false;
+    if(FVAL.status.length&&FVAL.status.indexOf(r.status)     ===-1) return false;
+    return true;
+  });
+  filteredTransfers = groupTransfers(filteredRaw);
+  expandedRow = null;
+  updateKPIs();
+  updateMCPanel();
+  buildTableData();
+  renderTable();
+  renderCharts();
+}
+function resetAll(){
+  Object.keys(FVAL).forEach(function(k){FVAL[k]=[];document.getElementById('inp-'+k).value='';syncStyle(k);});
+  initDate(); clearPresets(); kpiMode='all';
+  ['all','transit','delayed','closed','loss'].forEach(function(m){var e=document.getElementById('kpi-'+m);if(e)e.classList.remove('on');});
+  applyFilters();
+}
+
+/* KPI */
+function kpiClick(mode){
+  kpiMode=(kpiMode===mode&&mode!=='all')?'all':mode;
+  ['all','transit','delayed','closed','loss'].forEach(function(m){var e=document.getElementById('kpi-'+m);if(!e)return;if(kpiMode===m&&m!=='all')e.classList.add('on');else e.classList.remove('on');});
+  expandedRow=null; buildTableData(); renderTable();
+}
+function buildTableData(){
+  tableData=filteredTransfers.filter(function(t){
+    if(kpiMode==='transit') return t.status==='In Transit';
+    if(kpiMode==='delayed') return t.is_delayed;
+    if(kpiMode==='closed')  return t.status==='Closed';
+    if(kpiMode==='loss')    return t.sl_loss_kg>0 || t.gain_loss_kg<0;
+    return true;
+  });
+  var badge=document.getElementById('tbl-badge');
+  var lbls={transit:'In Transit',delayed:'Delayed (>5d)',closed:'Closed',loss:'With Transit Loss'};
+  if(kpiMode!=='all'){badge.classList.add('vis');document.getElementById('tbl-badge-lbl').textContent='Showing: '+lbls[kpiMode];}
+  else badge.classList.remove('vis');
+}
+
+function fN(v){ return v==null?'—':Number(v).toLocaleString('en-IN',{maximumFractionDigits:1}); }
+function fMT(kg){ return (kg/1000).toFixed(2); }
+
+function updateKPIs(){
+  var total=filteredTransfers.length, tr=0, dl=0, cl=0, vol=0, loss=0;
+  filteredTransfers.forEach(function(t){
+    if(t.status==='In Transit') tr++;
+    if(t.is_delayed) dl++;
+    if(t.status==='Closed') cl++;
+    vol+=t.net; loss+=t.transit_loss;
+  });
+  document.getElementById('k-total').textContent=total;
+  document.getElementById('k-tr').textContent=tr;
+  document.getElementById('k-dl').textContent=dl;
+  document.getElementById('k-closed').textContent=cl;
+  document.getElementById('k-vol').textContent=fMT(vol)+' MT';
+  document.getElementById('k-loss').textContent=fN(loss)+' KG';
+  // Header KPIs
+  var hkTotal=document.getElementById('hk-total'), hkTr=document.getElementById('hk-transit');
+  if(hkTotal) hkTotal.textContent=total;
+  if(hkTr) hkTr.textContent=tr;
+}
+
+/* MC PANEL: show only when tno or lot filter is active */
+function updateMCPanel(){
+  var panel = document.getElementById('mc-panel');
+  var grid  = document.getElementById('mc-grid');
+  var showMC = FVAL.tno.length > 0 || FVAL.lot.length > 0;
+  if(!showMC){ panel.classList.remove('vis'); return; }
+
+  // Collect all MC samples from filtered transfers
+  var mcData = []; // {lot, item, samples[]}
+  filteredTransfers.forEach(function(t){
+    t.items.forEach(function(it){
+      // Show MC card if any dispatch or receipt MC exists
+      if(it.mc_dispatch != null || it.mc_receipt != null){
+        mcData.push({
+          lot: it.lot_no, item: it.item,
+          mc_dispatch: it.mc_dispatch, mc_receipt: it.mc_receipt,
+          mc_gain_loss: it.mc_gain_loss,
+          mc_dispatch_loc: it.mc_dispatch_loc, mc_receipt_loc: it.mc_receipt_loc,
+          mc_dispatch_sno: it.mc_dispatch_sno, mc_receipt_sno: it.mc_receipt_sno
+        });
+      }
+    });
+  });
+
+  if(!mcData.length){ panel.classList.remove('vis'); return; }
+
+  grid.innerHTML = '';
+  mcData.forEach(function(d){
+    var card = document.createElement('div');
+    card.className = 'mc-card';
+    var gl = d.mc_gain_loss;
+    var varHtml = '';
+    if(gl !== null && gl !== undefined){
+      var cls = gl > 0 ? 'mc-pos' : gl < 0 ? 'mc-neg' : 'mc-zero';
+      var sign = gl > 0 ? '+' : '';
+      varHtml = '<span class="mc-variance '+cls+'">'+sign+gl+'%</span>';
+    }
+    var rows = '';
+    if(d.mc_dispatch != null){
+      rows += '<div class="mc-row"><span class="mc-label">Dispatch · '+d.mc_dispatch_loc+(d.mc_dispatch_sno?' · '+d.mc_dispatch_sno:'')+'</span><span class="mc-val">'+d.mc_dispatch+'%</span></div>';
+    }
+    if(d.mc_receipt != null){
+      rows += '<div class="mc-row"><span class="mc-label">Receipt · '+d.mc_receipt_loc+(d.mc_receipt_sno?' · '+d.mc_receipt_sno:'')+'</span><span class="mc-val">'+d.mc_receipt+'%</span></div>';
+    }
+    if(!rows) rows = '<div class="mc-row"><span class="mc-label" style="color:var(--tx3)">No MC samples available</span></div>';
+    card.innerHTML = '<div class="mc-lot"><i class="ti ti-tag" style="font-size:11px;margin-right:4px"></i>'+d.lot+' · '+d.item+'</div>'
+      +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">'
+      +'<span style="font-size:11px;color:var(--tx2)">Dispatch vs Receipt MC%</span>'+varHtml+'</div>'
+      + rows;
+    grid.appendChild(card);
+  });
+  panel.classList.add('vis');
+}
+
+/* TABLE */
+function sortBy(k){
+  if(sortKey===k) sortDir*=-1; else{sortKey=k;sortDir=1;}
+  tableData.sort(function(a,b){ return typeof a[k]==='number'?(a[k]-b[k])*sortDir:String(a[k]).localeCompare(String(b[k]))*sortDir; });
+  renderTable();
+}
+
+function renderTable(){
+  document.getElementById('tbl-cnt').textContent = tableData.length+' transfers';
+  var tb = document.getElementById('tbody');
+  if(!tableData.length){ tb.innerHTML='<tr><td colspan="17" style="text-align:center;padding:24px;color:var(--tx3)">No records match current filters</td></tr>'; return; }
+  var h = '';
+  tableData.forEach(function(t,i){
+    var isExp = expandedRow === i;
+    var sb = t.status==='Closed'
+      ? '<span class="b b-cl"><i class="ti ti-check" style="font-size:10px"></i>Closed</span>'
+      : '<span class="b b-tr"><i class="ti ti-clock" style="font-size:10px"></i>In Transit</span>';
+    var dayTxt = t.days_in_transit>0
+      ? (t.is_delayed?'<span class="flag"><i class="ti ti-alert-triangle" style="font-size:11px"></i>'+t.days_in_transit+'d</span>'
+        :'<span style="color:var(--tx2);font-size:12px">'+t.days_in_transit+'d</span>')
+      : '<span style="color:var(--tx3)">—</span>';
+    var lossKg, lossPct;
+    if(t.gain_loss_kg > 0){
+      // Transit GAIN (received more than dispatched)
+      lossKg = '<span style="color:var(--teal);font-size:12px;font-weight:500">+'+fN(t.gain_loss_kg)+' KG</span>';
+      lossPct= '<span style="color:var(--teal);font-size:12px;font-weight:500">+'+t.gain_loss_pct+'%</span>';
+    } else if(t.gain_loss_kg < 0){
+      // Transit LOSS (received less than dispatched)
+      lossKg = '<span style="color:var(--red);font-size:12px;font-weight:500">'+fN(t.gain_loss_kg)+' KG</span>';
+      lossPct= '<span style="color:var(--red);font-size:12px;font-weight:500">'+t.gain_loss_pct+'%</span>';
+    } else {
+      lossKg = '<span style="color:var(--tx3)">—</span>';
+      lossPct= '<span style="color:var(--tx3)">—</span>';
+    }
+    var itemNames = t.items.map(function(it){return it.item;}).join(', ');
+    // Per-lot MC: comma-separated values in table cells
+    var mcDArr=[], mcRArr=[], mcGLArr=[];
+    t.items.forEach(function(it){
+      mcDArr.push(it.mc_dispatch!=null ? it.mc_dispatch+'%' : '—');
+      mcRArr.push(it.mc_receipt!=null  ? it.mc_receipt+'%'  : '—');
+      if(it.mc_gain_loss!=null){
+        var sign=it.mc_gain_loss>0?'+':'';
+        var col=it.mc_gain_loss>0?'color:var(--red)':'color:var(--teal)';
+        mcGLArr.push('<span style="'+col+';font-weight:500">'+sign+it.mc_gain_loss+'%</span>');
+      } else { mcGLArr.push('<span style="color:var(--tx3)">—</span>'); }
+    });
+    var mcDispCell='<span style="font-size:12px">'+mcDArr.join(', ')+'</span>';
+    var mcRecvCell='<span style="font-size:12px">'+mcRArr.join(', ')+'</span>';
+    var mcGLCell=mcGLArr.join(', ');
+    var recvKg = t.recv_kg>0?fN(t.recv_kg):'<span style="color:var(--tx3)">—</span>';
+    var recvBags = t.recv_bags>0?t.recv_bags:'<span style="color:var(--tx3)">—</span>';
+
+    h += '<tr onclick="toggleRow('+i+')" class="'+(isExp?'exp-row':'')+'">'
+      +'<td style="font-weight:500;color:var(--td)">'+t.transfer_no+'</td>'
+      +'<td class="mu">'+t.transfer_date+'</td>'
+      +'<td><span class="b b-rt">'+t.from_location+' \u2192 '+t.to_location+'</span></td>'
+      +'<td style="font-size:11px;color:var(--tx2);max-width:140px;overflow:hidden;text-overflow:ellipsis">'+itemNames+'</td>'
+      +'<td style="font-size:11px;color:var(--tx2)">'+t.items.map(function(it){return it.lot_no;}).join('<br>')+'</td>'
+      +'<td>'+sb+'</td>'
+      +'<td style="text-align:right">'+fN(t.net)+'</td>'
+      +'<td style="text-align:right" class="mu">'+t.quantity+'</td>'
+      +'<td style="text-align:right">'+recvKg+'</td>'
+      +'<td style="text-align:right" class="mu">'+recvBags+'</td>'
+      +'<td style="text-align:right">'+lossKg+'</td>'
+      +'<td style="text-align:right">'+lossPct+'</td>'
+      +'<td style="text-align:right">'+mcDispCell+'</td>'
+      +'<td style="text-align:right">'+mcRecvCell+'</td>'
+      +'<td style="text-align:right">'+mcGLCell+'</td>'
+      +'<td>'+dayTxt+'</td>'
+      +'<td style="color:var(--teal)"><i class="ti '+(isExp?'ti-chevron-up':'ti-chevron-down')+'" style="font-size:13px"></i></td>'
+      +'</tr>';
+
+    if(isExp){
+      h += '<tr class="drill-row"><td colspan="13"><div class="drill-content">';
+      // Meta row: trailer, transferred_by, description
+      h += '<div class="drill-meta">'
+        +'<div class="df"><div class="dfl">Trailer ID</div><div class="dfv">'+(t.trailer_id||'—')+'</div></div>'
+        +'<div class="df"><div class="dfl">Transferred by</div><div class="dfv">'+(t.transferred_by||'—')+'</div></div>'
+        +'<div class="df"><div class="dfl">Route</div><div class="dfv">'+t.from_location+' \u2192 '+t.to_location+'</div></div>'
+        +'<div class="df"><div class="dfl">Description</div><div class="dfv" style="font-size:11px;color:var(--tx2)">'+(t.description||'—')+'</div></div>'
+        +'</div>';
+      // Per-item blocks
+      t.items.forEach(function(it){
+        var dispLoss = it.transit_loss>0?'-'+fN(it.transit_loss)+' KG ('+it.transit_loss_pct+'%)':'—';
+        h += '<div class="item-block">'
+          +'<div class="item-header"><span class="item-tag">'+it.item+'</span><span class="item-lot"><i class="ti ti-tag" style="font-size:11px;color:var(--tx3)"></i> '+it.lot_no+'</span></div>'
+          +'<div class="item-grid">'
+          +'<div class="df"><div class="dfl">Dispatched KG</div><div class="dfv">'+fN(it.net)+'</div></div>'
+          +'<div class="df"><div class="dfl">Disp. Bags</div><div class="dfv">'+it.quantity+'</div></div>'
+          +'<div class="df"><div class="dfl">Product type</div><div class="dfv">'+(it.product_type||'—')+'</div></div>'
+          +'<div class="df"><div class="dfl">Dispatch UOM</div><div class="dfv" style="font-size:11px">'+(it.uom||'—')+'</div></div>'
+          +'<div class="df"><div class="dfl">Receipt UOM</div><div class="dfv" style="font-size:11px">'+(it.lot_uom||'—')+'</div></div>'
+          +'<div class="df"><div class="dfl">Transfer price</div><div class="dfv">'+it.currency+' '+fN(it.transfer_price)+'/bag</div></div>'
+          +'</div>';
+        if(it.recv_kg || it.recv_bags){
+          h += '<div class="recv-grid">'
+            +'<div><div class="recv-lbl"><i class="ti ti-circle-check" style="font-size:11px"></i>Received</div></div>'
+            +'<div class="df"><div class="dfl">Recv. KG</div><div class="dfv" style="color:var(--teal)">'+(it.recv_kg!=null?fN(it.recv_kg):'—')+'</div></div>'
+            +'<div class="df"><div class="dfl">Recv. Bags</div><div class="dfv" style="color:var(--teal)">'+(it.recv_bags!=null?it.recv_bags:'—')+'</div></div>'
+            +'<div class="df"><div class="dfl">Transit loss</div><div class="dfv" style="color:var(--red)">'+dispLoss+'</div></div>'
+            +'</div>';
+        }
+        // MC % section — show if dispatch or receipt MC exists
+        if(it.mc_dispatch != null || it.mc_receipt != null){
+          var mcDispLoc = it.mc_dispatch_loc || '';
+          var mcRecvLoc = it.mc_receipt_loc  || '';
+          var mcDSno    = it.mc_dispatch_sno ? ' <span style="font-size:10px;color:var(--tx3)">'+it.mc_dispatch_sno+'</span>' : '';
+          var mcRSno    = it.mc_receipt_sno  ? ' <span style="font-size:10px;color:var(--tx3)">'+it.mc_receipt_sno+'</span>'  : '';
+          var mcGLHtml  = '';
+          if(it.mc_gain_loss != null){
+            var mcCol  = it.mc_gain_loss > 0 ? 'var(--red)' : 'var(--teal)';
+            var mcSign = it.mc_gain_loss > 0 ? '+' : '';
+            var mcLbl  = it.mc_gain_loss > 0 ? 'Moisture ↑ (gain)' : 'Moisture ↓ (loss)';
+            mcGLHtml = '<div class="df"><div class="dfl">MC Gain/Loss</div>'
+              +'<div class="dfv" style="color:'+mcCol+';font-weight:600">'+mcSign+it.mc_gain_loss+'%</div>'
+              +'<div style="font-size:10px;color:var(--tx3)">'+mcLbl+'</div></div>';
+          } else {
+            mcGLHtml = '<div class="df"><div class="dfl">MC Gain/Loss</div><div class="dfv" style="color:var(--tx3)">—</div></div>';
+          }
+          h += '<div style="padding:8px 0;border-top:.5px dashed var(--tm);margin-top:8px">'
+            +'<div class="recv-lbl" style="color:var(--blu)"><i class="ti ti-droplet" style="font-size:11px"></i>MC % Analysis</div>'
+            +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px">'
+            +'<div class="df"><div class="dfl">Dispatch MC% ('+mcDispLoc+')</div>'
+              +'<div class="dfv" style="color:var(--blu)">'+(it.mc_dispatch!=null?it.mc_dispatch+'%':'—')+mcDSno+'</div></div>'
+            +'<div class="df"><div class="dfl">Receipt MC% ('+mcRecvLoc+')</div>'
+              +'<div class="dfv" style="color:var(--blu)">'+(it.mc_receipt!=null?it.mc_receipt+'%':'—')+mcRSno+'</div></div>'
+            +mcGLHtml
+            +'</div></div>';
+        }
+        h += '<div style="display:flex;gap:8px;margin-top:6px">'
+          +'<button onclick="showLotJourney(\''+it.lot_no+'\',event)" style="font-size:11px;color:var(--teal);background:none;border:.5px solid var(--teal);padding:4px 10px;border-radius:5px;cursor:pointer"><i class="ti ti-route" style="font-size:11px;vertical-align:-1px;margin-right:3px"></i>Lot journey</button>'
+          +'</div>'
+          +'</div>';
+      });
+      h += '<div class="drill-foot"></div></div></td></tr>';
+    }
+  });
+  tb.innerHTML = h;
+}
+function toggleRow(i){ expandedRow=expandedRow===i?null:i; renderTable(); }
+
+/* LOT MODAL */
+function showLotJourney(lot, e){
+  if(e) e.stopPropagation();
+  var tnoSet = {};
+  RAW.filter(function(r){ return r.lot_no===lot; }).forEach(function(r){ tnoSet[r.transfer_no]=true; });
+  var moves = [];
+  Object.keys(tnoSet).forEach(function(tno){
+    var rows = RAW.filter(function(r){ return r.transfer_no===tno&&r.lot_no===lot; });
+    if(rows.length) moves.push(rows[0]);
+  });
+  moves.sort(function(a,b){ return a.transfer_date.localeCompare(b.transfer_date); });
+  document.getElementById('modal-title').textContent='Lot journey · '+lot;
+  var tl='<div class="tl-wrap">';
+  moves.forEach(function(m,i){
+    var days = m.status==='In Transit'?Math.round((TODAY-new Date(m.transfer_date))/86400000):0;
+    var delayed = days>5;
+    if(i===0) tl+='<div class="tl-stop"><div class="tsl">Origin</div><div class="tsn" style="background:var(--blu)"><i class="ti ti-building-warehouse"></i></div><div class="tsna">'+m.from_location+'</div><div class="tsnd">'+m.from_storage+'</div></div>';
+    var col=m.status==='Closed'?'var(--teal)':delayed?'var(--red)':'var(--amb)';
+    var ic=m.status==='Closed'?'ti-check':delayed?'ti-alert-triangle':'ti-clock';
+    tl+='<div class="tl-arr"></div><div class="tl-stop"><div class="tsl">'+m.transfer_date+'</div><div class="tsn" style="background:'+col+'"><i class="ti '+ic+'"></i></div><div class="tsna">'+m.to_location+'</div><div class="tsnd">'+m.to_storage+' · '+m.transfer_no+'</div></div>';
+  });
+  tl+='</div>';
+  var row = RAW.find(function(r){ return r.lot_no===lot; }) || {};
+  var recv = row.recv_kg ? '<strong style="color:var(--teal)">'+fN(row.recv_kg)+' KG</strong> · '+row.recv_bags+' bags ('+row.receipt_date+')' : '—';
+  var loss = row.transit_loss>0 ? '<strong style="color:var(--red)">-'+row.transit_loss+' KG ('+row.transit_loss_pct+'%)</strong>' : '—';
+  var mcHtml = '';
+  if(row.mc_samples && row.mc_samples.length){
+    mcHtml = '<div style="margin-top:12px;padding-top:12px;border-top:.5px solid var(--bd)">'
+      +'<div style="font-size:11px;font-weight:600;color:var(--blu);margin-bottom:8px"><i class="ti ti-droplet" style="font-size:12px;margin-right:4px"></i>MC % Samples</div>';
+    row.mc_samples.forEach(function(s){
+      mcHtml += '<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:.5px solid var(--bd)">'
+        +'<span style="color:var(--tx2)">'+s.sample_no+' · '+s.date+' · '+s.location+'</span>'
+        +'<span style="font-weight:500">'+(s.mc!=null?s.mc+'%':'—')+'</span></div>';
+    });
+    mcHtml += '</div>';
+  }
+  document.getElementById('modal-body').innerHTML =
+    '<div style="background:#f0fdf8;border-radius:var(--r);padding:13px 15px;margin-bottom:14px">'
+    +'<div style="font-size:11px;font-weight:600;color:var(--td);margin-bottom:10px;display:flex;align-items:center;gap:6px"><i class="ti ti-route" style="font-size:14px"></i>Movement timeline</div>'
+    +tl+'</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12px;margin-bottom:12px">'
+    +'<div class="df"><div class="dfl">Item</div><div class="dfv">'+(row.item||'—')+'</div></div>'
+    +'<div class="df"><div class="dfl">Product type</div><div class="dfv">'+(row.product_type||'—')+'</div></div>'
+    +'<div class="df"><div class="dfl">Dispatched</div><div class="dfv">'+fN(row.net)+' KG · '+row.quantity+' bags</div></div>'
+    +'<div class="df"><div class="dfl">Received</div><div class="dfv">'+recv+'</div></div>'
+    +'<div class="df"><div class="dfl">Transit loss</div><div class="dfv">'+loss+'</div></div>'
+    +'</div>'
+    + mcHtml;
+  document.getElementById('lot-modal').classList.add('open');
+}
+function closeLotModal(){ document.getElementById('lot-modal').classList.remove('open'); }
+
+/* CHARTS */
+var RCOLS=['#1D9E75','#185FA5','#BA7517','#534AB7','#D85A30','#888780'];
+function dc(id){ if(charts[id]){charts[id].destroy();delete charts[id];} }
+
+var topLabel={id:'topLabel',afterDatasetsDraw:function(chart){
+  var ctx=chart.ctx;
+  chart.data.datasets.forEach(function(ds,di){
+    var meta=chart.getDatasetMeta(di); if(meta.hidden||ds.type==='line') return;
+    meta.data.forEach(function(bar,i){
+      var val=ds.data[i]; if(!val&&val!==0) return;
+      ctx.save(); ctx.fillStyle='#5f5e5a'; ctx.font='500 10px -apple-system,sans-serif';
+      ctx.textAlign='center'; ctx.textBaseline='bottom';
+      var txt=val>999?(val/1000).toFixed(1)+'T':String(val);
+      ctx.fillText(txt,bar.x,bar.y-3); ctx.restore();
+    });
+  });
+}};
+
+var segmentLabel={id:'segmentLabel',afterDatasetsDraw:function(chart){
+  var ctx=chart.ctx;
+  chart.data.datasets.forEach(function(ds,di){
+    var meta=chart.getDatasetMeta(di); if(meta.hidden) return;
+    meta.data.forEach(function(bar,i){
+      var val=ds.data[i]; if(!val) return;
+      var barH=Math.abs(bar.base-bar.y); if(barH<14) return;
+      ctx.save(); ctx.fillStyle='rgba(255,255,255,0.92)'; ctx.font='500 10px -apple-system,sans-serif';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(String(val),bar.x,bar.y+barH/2); ctx.restore();
+    });
+  });
+}};
+
+function renderCharts(){ renderLocation(); renderLoss(); renderRouteVol(); }
+
+function renderLocation(){
+  dc('loc');
+  // Show total transfer volume (net KG dispatched) per ROUTE not per location
+  var routes = {};
+  var statusFilter = FVAL.status;
+  var isTransitOnly = statusFilter.length===1 && statusFilter[0]==='In Transit';
+  filteredTransfers.forEach(function(t){
+    var k = t.route;
+    if(!routes[k]) routes[k] = 0;
+    routes[k] += t.net / 1000;
+  });
+  var labs = Object.keys(routes).sort();
+  var vals = labs.map(function(k){ return +routes[k].toFixed(2); });
+  charts.loc = new Chart(document.getElementById('ch-loc'), {
+    type: 'bar',
+    plugins: [topLabel],
+    data: { labels: labs, datasets: [{
+      label: isTransitOnly ? 'Dispatched (MT)' : 'Total volume (MT)',
+      data: vals,
+      backgroundColor: '#185FA5',
+      borderRadius: 4
+    }]},
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      layout: { padding: { top: 22 } },
+      plugins: { legend:{display:false}, tooltip:{callbacks:{label:function(c){return ' '+c.dataset.label+': '+c.raw.toFixed(2)+' MT';}}} },
+      scales: {
+        x: { ticks:{color:'#888780',font:{size:10}}, grid:{display:false} },
+        y: { ticks:{color:'#888780',font:{size:11},callback:function(v){return v+'MT'}}, grid:{color:'rgba(0,0,0,0.05)'} }
+      }
+    }
+  });
+}
+
+function renderLoss(){
+  dc('loss');
+  var routes = {};
+  filteredTransfers.forEach(function(t){
+    var k = t.route;
+    if(!routes[k]) routes[k] = {totalNet:0, totalSLLoss:0, totalGainOffset:0, totalGainLoss:0, hasData:false};
+    if(t.status === 'Closed'){
+      routes[k].totalNet += t.net;
+      routes[k].totalGainLoss += t.gain_loss_kg; // neg=loss, pos=gain; sum = net gain/loss
+      if(t.sl_loss_kg > 0) routes[k].totalSLLoss += t.sl_loss_kg;
+      // gain offset: if a transfer has a gain (positive gain_loss_kg), it reduces net loss
+      if(t.gain_loss_kg > 0) routes[k].totalGainOffset += t.gain_loss_kg;
+      if(t.sl_loss_kg > 0 || t.gain_loss_kg !== 0) routes[k].hasData = true;
+    }
+  });
+  Object.keys(routes).forEach(function(k){
+    if(!routes[k].hasData) delete routes[k];
+    else {
+      // Net KG: sl_loss minus any gain offset in same route
+      // If gain > sl_loss, net becomes negative (net gain on route)
+      routes[k].netKg = Math.max(0, routes[k].totalSLLoss - routes[k].totalGainOffset);
+    }
+  });
+  var labs = Object.keys(routes).filter(function(k){ return routes[k].hasData && routes[k].netKg > 0; })
+    .sort(function(a,b){ return routes[b].netKg - routes[a].netKg; });
+  if(!labs.length){ dc('loss'); return; }
+
+  // Also include gain routes (negative sl_loss would be gain, but gain is tracked via gain_loss_kg)
+  // Show loss as negative bars for clarity
+  var lossKg  = labs.map(function(k){ return +routes[k].netKg.toFixed(1); }); // net KG after gain offset
+  // Net WA%: negative = net loss across route, positive = net gain
+  // totalGainLoss = sum of (recv_kg - disp_kg) for all closed in route
+  var lossPct = labs.map(function(k){
+    if(routes[k].totalNet <= 0) return 0;
+    var netPct = +(routes[k].totalGainLoss / routes[k].totalNet * 100).toFixed(2);
+    return netPct; // negative means net loss, positive means net gain
+  });
+
+  var wrap = document.getElementById('loss-wrap');
+  wrap.style.height = '230px';
+
+  charts.loss = new Chart(document.getElementById('ch-loss'), {
+    type: 'bar',
+    data: {
+      labels: labs,
+      datasets: [{
+        label: 'Transit loss (KG)',
+        data: lossKg,
+        backgroundColor: 'rgba(226,75,74,0.75)',
+        borderColor: 'rgba(226,75,74,0.95)',
+        borderWidth: 1,
+        borderRadius: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { top: 52 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function(c){
+              var pct = lossPct[c.dataIndex];
+              var pct = lossPct[c.dataIndex]; var dir=pct<0?'Net loss':'Net gain'; return '  Loss: ' + c.raw + ' KG  |  ' + dir + ': ' + Math.abs(pct) + '% (WA closed)';
+            }
+          }
+        }
+      },
+      scales: {
+        x: { ticks:{color:'#888780',font:{size:10}}, grid:{display:false} },
+        y: {
+          ticks: { color:'#E24B4A', font:{size:10}, callback:function(v){ return v+'KG'; } },
+          grid: { color:'rgba(0,0,0,0.05)' }
+        }
+      }
+    },
+    plugins: [{
+      id: 'lossAnnotation',
+      afterDatasetsDraw: function(chart){
+        var ctx = chart.ctx;
+        var meta = chart.getDatasetMeta(0);
+        if(meta.hidden) return;
+        meta.data.forEach(function(bar, i){
+          var kg  = chart.data.datasets[0].data[i]; if(!kg) return;
+          var pct = lossPct[i];
+
+          // Layout: pill (top) → KG label (bottom), stacked above bar
+          // pill: 18px tall, sits at bar.y - 46 to bar.y - 28
+          // KG label: sits at bar.y - 16 (baseline)
+          var pillH = 18, pillW = 46;
+          var pillY = bar.y - 46;
+          var pillX = bar.x - pillW / 2;
+
+          // Draw % pill
+          var pillIsGain = lossPct[i] > 0;
+          ctx.save();
+          ctx.fillStyle = pillIsGain ? 'rgba(29,158,117,0.12)' : 'rgba(163,45,45,0.12)';
+          ctx.strokeStyle = pillIsGain ? 'var(--teal)' : '#A32D2D';
+          ctx.lineWidth = 1;
+          var rad = 5;
+          ctx.beginPath();
+          ctx.moveTo(pillX + rad, pillY);
+          ctx.lineTo(pillX + pillW - rad, pillY);
+          ctx.quadraticCurveTo(pillX + pillW, pillY, pillX + pillW, pillY + rad);
+          ctx.lineTo(pillX + pillW, pillY + pillH - rad);
+          ctx.quadraticCurveTo(pillX + pillW, pillY + pillH, pillX + pillW - rad, pillY + pillH);
+          ctx.lineTo(pillX + rad, pillY + pillH);
+          ctx.quadraticCurveTo(pillX, pillY + pillH, pillX, pillY + pillH - rad);
+          ctx.lineTo(pillX, pillY + rad);
+          ctx.quadraticCurveTo(pillX, pillY, pillX + rad, pillY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = pillIsGain ? 'var(--teal)' : '#A32D2D';
+          ctx.font = '700 10px -apple-system,sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          var pctSign = pillIsGain ? '+' : '-';
+          ctx.fillText(pctSign + Math.abs(pct) + '%', bar.x, pillY + pillH / 2);
+          ctx.restore();
+
+          // Draw KG label below pill, just above bar top
+          ctx.save();
+          ctx.fillStyle = '#5f5e5a';
+          ctx.font = '600 10px -apple-system,sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(kg + ' KG', bar.x, bar.y - 4);
+          ctx.restore();
+        });
+      }
+    }]
+  });
+}
+
+function renderRouteVol(){
+  dc('route');
+  var routes = {};
+  filteredTransfers.forEach(function(t){
+    if(t.status !== 'In Transit') return;
+    if(!routes[t.route]) routes[t.route] = 0;
+    routes[t.route] += t.net / 1000;
+  });
+  var labs = Object.keys(routes).sort();
+  var vals = labs.map(function(k){ return +routes[k].toFixed(2); });
+
+  charts.route = new Chart(document.getElementById('ch-route'), {
+    type: 'bar',
+    plugins: [topLabel],
+    data: {
+      labels: labs,
+      datasets: [{
+        label: 'In-transit (MT)',
+        data: vals,
+        backgroundColor: '#F5B800',
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { top: 22 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: function(c){ return '  In-transit: ' + c.raw + ' MT'; } } }
+      },
+      scales: {
+        x: { ticks:{color:'#888780',font:{size:10}}, grid:{display:false} },
+        y: { ticks:{color:'#888780',font:{size:11},callback:function(v){return v+'MT'}}, grid:{color:'rgba(0,0,0,0.05)'} }
+      }
+    }
+  });
+}
+
+/* INIT */
+initDate();
+applyFilters();
+</script>
+</body>
+</html>
